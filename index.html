@@ -1351,7 +1351,8 @@
       })();
     </script>
     <script>
-      /* Copos de nieve navideños cayendo por el fondo de la página.
+      /* Copos de nieve navideños cayendo en diagonal, de izquierda a
+         derecha, por el fondo de la página.
          El canvas va detrás del contenido (z-index: -1) y los copos son
          tenues, así nunca pasan delante de las promociones ni de los
          precios. pointer-events: none: no bloquea los botones. */
@@ -1372,6 +1373,7 @@
               y: Math.random() * H,
               r: 0.8 + depth * 2.6,
               speed: 0.3 + depth * 0.85,
+              drift: (0.3 + depth * 0.85) * 0.9, // viento: caída diagonal de izquierda a derecha
               sway: 14 + Math.random() * 30,
               swaySpeed: 0.003 + Math.random() * 0.006,
               phase: Math.random() * Math.PI * 2,
@@ -1430,10 +1432,16 @@
             var f = flakes[i];
             if (!still) {
               f.y += f.speed;
+              f.x += f.drift; // avanza hacia la derecha mientras cae
               f.spin += f.spinSpeed;
+              if (f.x - f.r * 3 > W) {
+                // sale por la derecha: reentra por la izquierda
+                f.x = -f.r * 3;
+              }
               if (f.y - f.r * 3 > H) {
                 f.y = -f.r * 3;
-                f.x = Math.random() * W;
+                // reaparece arriba, cargado a la izquierda para cruzar la pantalla
+                f.x = Math.random() * W * 0.7;
               }
             }
             var x = f.x + Math.sin(t * f.swaySpeed * 60 + f.phase) * f.sway * 0.35;
