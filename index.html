@@ -315,7 +315,10 @@
       .platform-track {
         display: flex; align-items: center;
         width: max-content;
-        animation: platformMove 32s linear infinite;
+        /* Velocidad legible: el grupo de 45 productos mide ~12 800 px, así que
+           230 s ≈ 55 px/s. Con los 32 s anteriores iba a ~400 px/s (ilegible).
+           Si se agregan muchos productos, subir la duración en la misma proporción. */
+        animation: platformMove 230s linear infinite;
         will-change: transform;
       }
       .platform-group {
@@ -323,7 +326,8 @@
         padding-right: 2.2rem;
         flex: none;
       }
-      .platform-marquee:hover .platform-track { animation-play-state: paused; }
+      .platform-marquee:hover .platform-track,
+      .platform-marquee:active .platform-track { animation-play-state: paused; }
       .platform-track span {
         font-family: var(--font-display);
         font-weight: 700; font-size: .82rem;
@@ -347,7 +351,8 @@
         .toolbar-in { gap: .6rem; }
         .search { flex-basis: 52%; padding: 0 .75rem; }
         .search input { font-size: .9rem; }
-        .platform-track { animation-duration: 24s; }
+        /* En celular el grupo mide ~11 000 px: 200 s ≈ 55 px/s, igual que en PC. */
+        .platform-track { animation-duration: 200s; }
         .platform-group { gap: 1.6rem; padding-right: 1.6rem; }
         .platform-track span { font-size: .74rem; gap: 1.6rem; }
       }
