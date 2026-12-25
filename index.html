@@ -14,12 +14,22 @@
          Nota: X-Frame-Options / frame-ancestors (anti-clickjacking) y
          X-Content-Type-Options solo funcionan como cabeceras del servidor;
          GitHub Pages no deja configurarlas y en meta los navegadores las ignoran. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="description" content="Tu mundo de diversión." />
     <meta name="theme-color" content="#12042e" />
+    <!-- Instalar ELIMAE en la pantalla de inicio (PWA, sin tienda de apps):
+         en la raíz del sitio deben vivir manifest.json, sw.js y og-image.jpg.
+         En Android/Chrome el botón «Instalar ELIMAE» instala directo con
+         beforeinstallprompt; en iPhone se muestran los pasos de Safari. -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ELIMAE" />
+    <link rel="apple-touch-icon" href="/og-image.jpg" />
     <link rel="canonical" href="https://elimaestream.me/" />
     <!-- Vista previa al compartir el enlace (WhatsApp, Messenger, Facebook, Telegram, X…).
          La imagen debe estar publicada en https://elimaestream.me/og-image.jpg
@@ -255,6 +265,76 @@
       .btn-wa { background: linear-gradient(92deg, #ff2e92 0%, #a855f7 100%); color: var(--wa-ink); box-shadow: 0 8px 26px rgba(255, 46, 146, .38), 0 0 18px rgba(168, 85, 247, .28); }
       .btn-wa:hover { filter: brightness(1.1); box-shadow: 0 10px 30px rgba(255, 46, 146, .5), 0 0 24px rgba(168, 85, 247, .4); }
       .btn svg { width: 20px; height: 20px; flex: none; }
+      /* ---------- Instalar ELIMAE (agregar a pantalla de inicio) ---------- */
+      .btn-install {
+        background: rgba(34, 211, 238, .10);
+        color: #a5f3fc;
+        border: 1.5px solid rgba(34, 211, 238, .55);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .35), 0 0 16px rgba(34, 211, 238, .14);
+        backdrop-filter: blur(8px);
+      }
+      .btn-install:hover { background: rgba(34, 211, 238, .2); filter: brightness(1.08); }
+      .btn-install[hidden] { display: none; }
+      .install-overlay {
+        position: fixed; inset: 0; z-index: 70;
+        background: rgba(5, 2, 14, .72);
+        backdrop-filter: blur(3px);
+        display: grid; place-items: end center;
+        padding: 1rem;
+        padding-bottom: calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        opacity: 0; pointer-events: none;
+        transition: opacity .25s ease;
+      }
+      .install-overlay.show { opacity: 1; pointer-events: auto; }
+      .install-sheet {
+        width: min(440px, 100%);
+        background: #170b31;
+        border: 1px solid rgba(34, 211, 238, .4);
+        border-radius: 20px;
+        box-shadow: 0 22px 50px rgba(0, 0, 0, .6), 0 0 26px rgba(34, 211, 238, .14);
+        padding: 1.4rem 1.35rem 1.3rem;
+        transform: translateY(14px);
+        transition: transform .25s ease;
+      }
+      .install-overlay.show .install-sheet { transform: translateY(0); }
+      .install-sheet-head { display: flex; align-items: flex-start; gap: .8rem; }
+      .install-sheet h3 {
+        margin: 0; flex: 1;
+        font-family: var(--font-display); font-weight: 800;
+        font-size: 1.12rem; letter-spacing: .03em; text-transform: uppercase;
+      }
+      .install-sheet .install-lead { margin: .45rem 0 0; color: #d9c8f5; font-size: .96rem; }
+      .install-close {
+        flex: none; width: 2.5rem; height: 2.5rem; min-height: 2.5rem;
+        display: grid; place-items: center;
+        background: rgba(255,255,255,.08); color: #fff;
+        border: 1px solid var(--line); border-radius: 50%; cursor: pointer;
+        font-size: 1.15rem; line-height: 1;
+      }
+      .install-steps { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; gap: .85rem; counter-reset: install-step; }
+      .install-steps li { display: flex; gap: .8rem; align-items: flex-start; color: #efe9ff; font-size: .99rem; line-height: 1.45; }
+      .install-steps li::before {
+        counter-increment: install-step;
+        content: counter(install-step);
+        flex: none; width: 1.85rem; height: 1.85rem;
+        display: grid; place-items: center;
+        border-radius: 50%;
+        background: rgba(34, 211, 238, .16);
+        border: 1px solid rgba(34, 211, 238, .55);
+        color: #a5f3fc;
+        font-family: var(--font-display); font-weight: 800; font-size: .85rem;
+      }
+      .install-steps strong { color: #fff; }
+      .install-steps svg { width: 17px; height: 17px; vertical-align: -3px; color: #a5f3fc; }
+      .install-done { margin-top: 1.15rem; width: 100%; justify-content: center; }
+      @media (min-width: 641px) { .install-overlay { place-items: center; } }
+      @media (max-width: 560px) {
+        .hero-ctas { flex-direction: column; align-items: stretch; width: min(330px, 100%); }
+        .hero-ctas .btn { justify-content: center; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .install-overlay, .install-sheet { transition: none; }
+      }
       .hero-points { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1.7rem; font-size: .93rem; font-weight: 600; color: #e9e0ff; justify-content: center; }
       .hero-points span { display: inline-flex; align-items: center; gap: .45rem; }
       .hero-points svg { width: 17px; height: 17px; color: #2ee6c8; flex: none; filter: drop-shadow(0 0 6px rgba(46,230,200,.6)); }
@@ -799,6 +879,10 @@
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.58 1.81-1.16.35-.58.35-1.07.25-1.16-.09-.1-.23-.16-.48-.29z"/></svg>
             Pedir por WhatsApp
           </a>
+          <button type="button" class="btn btn-install" id="installBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M8.8 11.2 12 14.4l3.2-3.2"/><path d="M10.5 18.5h3"/></svg>
+            Instalar ELIMAE
+          </button>
         </div>
         <p class="inapp-note" id="inappNote">Estás viendo la página dentro de otra app. Toca <strong>«Pedir por WhatsApp»</strong> y te llevará directo a mi chat. Si no abre, copia mi número de abajo y búscame en WhatsApp.</p>
         <p class="wa-help">¿No abre el botón? Mi WhatsApp es <strong>+51 918 412 443</strong> <button type="button" class="btn-copy" data-copy="+51918412443">Copiar número</button></p>
@@ -932,6 +1016,19 @@
       <div class="fname">ELIMAE STREAMING</div>
       <p>Cuentas de streaming · Pedidos por WhatsApp al +51 918 412 443</p>
     </footer>
+
+    <!-- ============ INSTALAR ELIMAE: instrucciones (iPhone y otros) ============ -->
+    <div class="install-overlay" id="installOverlay" aria-hidden="true">
+      <div class="install-sheet" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+        <div class="install-sheet-head">
+          <h3 id="installTitle">Instalar ELIMAE</h3>
+          <button type="button" class="install-close" id="installClose" aria-label="Cerrar instrucciones">✕</button>
+        </div>
+        <p class="install-lead">Déjala en tu pantalla de inicio como una app, sin descargar nada de la tienda. Así entras directo a la tienda con un toque.</p>
+        <ol class="install-steps" id="installSteps"></ol>
+        <button type="button" class="btn btn-wa install-done" id="installDone">Entendido</button>
+      </div>
+    </div>
 
     <!-- ============ FLOATING WHATSAPP ============ -->
     <a class="fab" href="https://wa.me/51918412443?text=Hola%20ELIMAE%20STREAMING%2C%20quiero%20informaci%C3%B3n%20sobre%20sus%20cuentas%20de%20streaming." rel="noopener noreferrer" aria-label="Escribir por WhatsApp">
@@ -1804,6 +1901,108 @@
           if (reduce) return;
           if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = null; }
           else if (!raf) raf = requestAnimationFrame(draw);
+        });
+      })();
+    </script>
+    <script>
+      /* ---------- Instalar ELIMAE (agregar a pantalla de inicio / PWA) ----------
+         Android/Chrome: beforeinstallprompt permite instalar directo desde el
+         botón. iPhone: Apple no ofrece ese aviso, así que el botón muestra los
+         pasos de Safari (Compartir → Agregar a pantalla de inicio). En otros
+         navegadores se muestran los pasos de su menú. Si la página ya se abrió
+         desde el ícono instalado (modo standalone), el botón se oculta. */
+      (function () {
+        var btn = document.getElementById("installBtn");
+        var overlay = document.getElementById("installOverlay");
+        var stepsBox = document.getElementById("installSteps");
+        if (!btn || !overlay || !stepsBox) return;
+
+        var ua = navigator.userAgent || "";
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var isAndroid = /Android/i.test(ua);
+        var inApp = /WhatsApp|FBAN|FBAV|Instagram/i.test(ua);
+        var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+
+        if (standalone) btn.hidden = true;
+
+        /* Service worker: solo se registra si /sw.js ya está publicado en la
+           raíz del sitio (así no da error mientras no exista). */
+        if ("serviceWorker" in navigator && window.isSecureContext) {
+          fetch("/sw.js", { method: "HEAD" }).then(function (res) {
+            if (res.ok) return navigator.serviceWorker.register("/sw.js");
+          }).catch(function () { /* sin sw.js la página funciona igual */ });
+        }
+
+        var deferredPrompt = null;
+        window.addEventListener("beforeinstallprompt", function (e) {
+          e.preventDefault();
+          deferredPrompt = e;
+          if (!standalone) btn.hidden = false;
+        });
+        window.addEventListener("appinstalled", function () {
+          deferredPrompt = null;
+          btn.hidden = true;
+          closePanel();
+        });
+
+        var shareIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8.5 7 12 3.5 15.5 7"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></svg>';
+
+        function stepsFor() {
+          if (isIOS) {
+            var ios = [];
+            if (inApp) ios.push("Abre <strong>elimaestream.me</strong> en <strong>Safari</strong> (desde WhatsApp u otra app no se puede instalar).");
+            else ios.push("Abre esta página en <strong>Safari</strong>.");
+            ios.push("Toca el botón <strong>Compartir</strong> " + shareIcon + " (el cuadrito con la flecha hacia arriba).");
+            ios.push("Toca <strong>«Agregar a pantalla de inicio»</strong> y confirma con <strong>«Agregar»</strong>.");
+            ios.push("Listo: el ícono de <strong>ELIMAE</strong> queda en tu pantalla, como una app.");
+            return ios;
+          }
+          if (isAndroid) {
+            return [
+              "Toca el menú <strong>⋮</strong> de Chrome (arriba a la derecha).",
+              "Toca <strong>«Instalar app»</strong> o <strong>«Agregar a pantalla principal»</strong>.",
+              "Confirma con <strong>«Instalar»</strong> y el ícono de <strong>ELIMAE</strong> queda en tu pantalla."
+            ];
+          }
+          return [
+            "En Chrome o Edge, toca el ícono de <strong>instalar</strong> en la barra de direcciones (o el menú <strong>⋮</strong> → <strong>«Instalar ELIMAE»</strong>).",
+            "Confirma con <strong>«Instalar»</strong> y ELIMAE queda como app en tu equipo.",
+            "En el celular también funciona: ábrela en Chrome (Android) o Safari (iPhone) y toca <strong>«Instalar ELIMAE»</strong>."
+          ];
+        }
+
+        function openPanel() {
+          stepsBox.innerHTML = stepsFor().map(function (s) { return "<li><span>" + s + "</span></li>"; }).join("");
+          overlay.classList.add("show");
+          overlay.setAttribute("aria-hidden", "false");
+          var close = document.getElementById("installClose");
+          if (close) close.focus();
+        }
+        function closePanel() {
+          overlay.classList.remove("show");
+          overlay.setAttribute("aria-hidden", "true");
+        }
+
+        btn.addEventListener("click", function () {
+          if (deferredPrompt) {
+            var promptEvent = deferredPrompt;
+            deferredPrompt = null;
+            promptEvent.prompt();
+            if (promptEvent.userChoice) {
+              promptEvent.userChoice.then(function (choice) {
+                if (choice && choice.outcome === "accepted") btn.hidden = true;
+              }).catch(function () { openPanel(); });
+            }
+          } else {
+            openPanel();
+          }
+        });
+
+        document.getElementById("installClose").addEventListener("click", closePanel);
+        document.getElementById("installDone").addEventListener("click", closePanel);
+        overlay.addEventListener("click", function (e) { if (e.target === overlay) closePanel(); });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && overlay.classList.contains("show")) closePanel();
         });
       })();
     </script>
