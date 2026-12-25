@@ -315,10 +315,11 @@
       .platform-track {
         display: flex; align-items: center;
         width: max-content;
-        /* Velocidad legible: el grupo de 45 productos mide ~12 800 px, así que
-           230 s ≈ 55 px/s. Con los 32 s anteriores iba a ~400 px/s (ilegible).
+        /* Velocidad legible y claramente en movimiento: el grupo de 45 productos
+           mide ~12 800 px, así que 150 s ≈ 85 px/s. Con los 32 s originales iba
+           a ~400 px/s (ilegible) y con 230 s se percibía casi quieta.
            Si se agregan muchos productos, subir la duración en la misma proporción. */
-        animation: platformMove 230s linear infinite;
+        animation: platformMove 150s linear infinite;
         will-change: transform;
       }
       .platform-group {
@@ -326,8 +327,8 @@
         padding-right: 2.2rem;
         flex: none;
       }
-      .platform-marquee:hover .platform-track,
-      .platform-marquee:active .platform-track { animation-play-state: paused; }
+      /* Sin pausa al pasar el cursor o tocarla: en la laptop el puntero suele
+         quedar sobre la barra y parecía que la cinta ya no se movía. */
       .platform-track span {
         font-family: var(--font-display);
         font-weight: 700; font-size: .82rem;
@@ -351,13 +352,15 @@
         .toolbar-in { gap: .6rem; }
         .search { flex-basis: 52%; padding: 0 .75rem; }
         .search input { font-size: .9rem; }
-        /* En celular el grupo mide ~11 000 px: 200 s ≈ 55 px/s, igual que en PC. */
-        .platform-track { animation-duration: 200s; }
+        /* En celular el grupo mide ~11 000 px: 130 s ≈ 85 px/s, igual que en PC. */
+        .platform-track { animation-duration: 130s; }
         .platform-group { gap: 1.6rem; padding-right: 1.6rem; }
         .platform-track span { font-size: .74rem; gap: 1.6rem; }
       }
+      /* Con «reducir animaciones» activado en el equipo la cinta no se apaga
+         (parecía rota): se mueve muy lento, ~42 px/s. */
       @media (prefers-reduced-motion: reduce) {
-        .platform-track { animation: none; }
+        .platform-track { animation-duration: 300s; }
       }
 
       /* ---------- Catalog ---------- */
