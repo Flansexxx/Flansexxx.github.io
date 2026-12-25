@@ -677,11 +677,43 @@
       footer { padding: 1.6rem 0 6.5rem; text-align: center; color: var(--ink-soft); font-size: .9rem; }
       footer .fname { font-family: var(--font-display); font-weight: 800; letter-spacing: .22em; color: var(--ink); text-shadow: 0 0 14px rgba(255,46,146,.35); }
 
+      /* ---------- Renovación para clientes antiguos ---------- */
+      .renewal {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem;
+        margin: 0 0 1.6rem;
+        padding: 1.15rem 1.3rem;
+        border-radius: 18px;
+        background: linear-gradient(120deg, rgba(46,230,200,.14), rgba(34,211,238,.10) 55%, rgba(139,92,246,.16)), var(--surface);
+        border: 1px solid rgba(46,230,200,.42);
+        box-shadow: 0 10px 28px rgba(0,0,0,.42), 0 0 20px rgba(46,230,200,.12);
+        backdrop-filter: blur(8px);
+      }
+      .renewal-icon {
+        width: 50px; height: 50px; flex: none;
+        display: grid; place-items: center;
+        border-radius: 50%;
+        background: rgba(46,230,200,.16);
+        border: 1px solid rgba(46,230,200,.5);
+        color: #2ee6c8;
+      }
+      .renewal-icon svg { width: 26px; height: 26px; }
+      .renewal-text { flex: 1 1 280px; min-width: 0; }
+      .renewal-text h3 { margin: 0 0 .2rem; font-family: var(--font-display); font-size: 1.08rem; letter-spacing: .03em; text-transform: uppercase; }
+      .renewal-text p { margin: 0; color: #d9f7ef; font-size: .96rem; }
+      .renewal .btn-wa { flex: none; }
+      @media (max-width: 560px) {
+        .renewal { padding: 1rem; }
+        .renewal-icon { width: 44px; height: 44px; }
+        .renewal .btn-wa { width: 100%; justify-content: center; }
+      }
+
       /* ---------- Floating WhatsApp ---------- */
       .fab {
         position: fixed;
-        right: 1.1rem; bottom: 1.1rem;
+        right: 1.1rem;
+        bottom: calc(1.1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         z-index: 30;
+        transition: bottom .3s ease, filter .15s ease;
         display: inline-flex; align-items: center; gap: .5rem;
         background: linear-gradient(92deg, #ff2e92, #a855f7);
         color: #fff;
@@ -695,6 +727,17 @@
       }
       .fab svg { width: 24px; height: 24px; }
       .fab:hover { filter: brightness(1.1); }
+      .fab::after {
+        content: ""; position: absolute; inset: -4px;
+        border-radius: inherit;
+        border: 2px solid rgba(255,46,146,.55);
+        pointer-events: none;
+        animation: fabPulse 2.4s ease-out infinite;
+      }
+      @keyframes fabPulse {
+        0% { opacity: .8; transform: scale(1); }
+        70%, 100% { opacity: 0; transform: scale(1.12); }
+      }
 
       @media (max-width: 560px) {
         .hero-inner { padding: 3rem 0 3.2rem; }
@@ -720,7 +763,8 @@
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         .btn, .card { transition: none; }
-        .nebula, .nebula::after, .brand-name small, .hero::before, .app-backdrop img { animation: none !important; }
+        .nebula, .nebula::after, .brand-name small, .hero::before, .app-backdrop img, .fab::after { animation: none !important; }
+        .fab { transition: none; }
       }
     </style>
   </head>
@@ -789,6 +833,21 @@
         <h2>Catálogo</h2>
         <p>Precios en soles. Agrega varios al carrito y envíanos tu pedido por WhatsApp.</p>
       </div>
+
+      <!-- ============ RENOVACIÓN ============ -->
+      <section class="renewal" aria-label="Renovación para clientes">
+        <span class="renewal-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </span>
+        <div class="renewal-text">
+          <h3>¿Ya eres cliente? Renueva tu cuenta</h3>
+          <p>Si tu cuenta está por vencer o ya venció, renueva en un minuto sin perder tu perfil: escríbenos y dinos qué plataforma tienes.</p>
+        </div>
+        <a class="btn btn-wa" href="https://wa.me/51918412443?text=Hola%20ELIMAE%20STREAMING%2C%20soy%20cliente%20y%20quiero%20renovar%20mi%20cuenta.%20Mi%20plataforma%20es%3A%20" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.58 1.81-1.16.35-.58.35-1.07.25-1.16-.09-.1-.23-.16-.48-.29z"/></svg>
+          Renovar por WhatsApp
+        </a>
+      </section>
 
       <div class="quick-links" aria-label="Secciones destacadas">
         <a class="quick-card vpn" href="#seccion-vpn">
@@ -1559,6 +1618,8 @@
         });
         var quickLinks = document.querySelector(".quick-links");
         if (quickLinks) quickLinks.style.display = !query ? "" : "none";
+        var renewal = document.querySelector(".renewal");
+        if (renewal) renewal.style.display = !query ? "" : "none";
         emptyBox.classList.toggle("show", visible === 0);
       }
 
